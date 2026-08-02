@@ -1,10 +1,4 @@
-#![feature(
-    binary_heap_into_iter_sorted,
-    custom_inner_attributes,
-    isolate_most_least_significant_one,
-    proc_macro_hygiene,
-    trait_alias
-)]
+#![feature(binary_heap_into_iter_sorted, custom_inner_attributes, proc_macro_hygiene, trait_alias)]
 
 use std::cmp::Ordering::Equal;
 use std::cmp::max_by;
