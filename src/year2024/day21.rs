@@ -62,11 +62,11 @@ fn path<F: FnMut(&[u8])>(curr: &mut Vec<u8>, pad: &Map<u8, Pt>, keys: &[u8], fro
     let to = pad[&keys[0]];
 
     let dr = from.0.abs_diff(to.0);
-    const UD: [u8; 2] = [b'^', b'v'];
+    const UD: [u8; 2] = *b"^v";
     let rv = UD[(to.0 > from.0) as usize];
 
     let dc = from.1.abs_diff(to.1);
-    const LR: [u8; 2] = [b'<', b'>'];
+    const LR: [u8; 2] = *b"<>";
     let cv = LR[(to.1 > from.1) as usize];
 
     if (from.0, to.1) != pad[&b' '] {

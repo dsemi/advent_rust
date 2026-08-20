@@ -139,7 +139,7 @@ fn transition(
 pub fn part2(input: &str) -> u32 {
     let graph = Graph::parse(input);
     let mut dp = HashMap::new();
-    dp.insert([b'(', b'.', b'.', b'.', b'.', b'.', b')'], graph.base_cost);
+    dp.insert(*b"(.....)", graph.base_cost);
     for row in 0..DIM {
         let mut tmp = HashMap::new();
         dp.into_iter()

@@ -1,14 +1,14 @@
 use crate::utils::parsers::*;
-use derive_more::{Add, AddAssign, Constructor, Sub};
+use derive_more::{Add, AddAssign, Sub};
 use std::cmp::{Ordering, Ordering::*, PartialOrd, max};
 use std::mem::replace;
 
-const ORE_BOT: Res = Res::new(1, 0, 0, 0);
-const CLAY_BOT: Res = Res::new(0, 1, 0, 0);
-const OBS_BOT: Res = Res::new(0, 0, 1, 0);
-const GEODE_BOT: Res = Res::new(0, 0, 0, 1);
+const ORE_BOT: Res = Res { ore: 1, clay: 0, obs: 0, geode: 0 };
+const CLAY_BOT: Res = Res { ore: 0, clay: 1, obs: 0, geode: 0 };
+const OBS_BOT: Res = Res { ore: 0, clay: 0, obs: 1, geode: 0 };
+const GEODE_BOT: Res = Res { ore: 0, clay: 0, obs: 0, geode: 1 };
 
-#[derive(Add, AddAssign, Clone, Constructor, Copy, PartialEq, Sub)]
+#[derive(Add, AddAssign, Clone, Copy, Default, PartialEq, Sub)]
 struct Res {
     ore: u16,
     clay: u16,
@@ -51,10 +51,10 @@ fn blueprints(input: &str) -> impl Iterator<Item = Blueprint> + '_ {
         ] = ns.try_into().unwrap();
         Blueprint {
             num,
-            ore_cost: Res::new(ore_bot_ore, 0, 0, 0),
-            clay_cost: Res::new(clay_bot_ore, 0, 0, 0),
-            obs_cost: Res::new(obs_bot_ore, obs_bot_clay, 0, 0),
-            geode_cost: Res::new(geode_bot_ore, 0, geode_bot_obs, 0),
+            ore_cost: Res { ore: ore_bot_ore, clay: 0, obs: 0, geode: 0 },
+            clay_cost: Res { ore: clay_bot_ore, clay: 0, obs: 0, geode: 0 },
+            obs_cost: Res { ore: obs_bot_ore, clay: obs_bot_clay, obs: 0, geode: 0 },
+            geode_cost: Res { ore: geode_bot_ore, clay: 0, obs: geode_bot_obs, geode: 0 },
             max_ore: ore_bot_ore.max(clay_bot_ore).max(obs_bot_ore).max(geode_bot_ore),
             max_clay: obs_bot_clay,
             max_obs: geode_bot_obs,
@@ -111,7 +111,7 @@ impl Blueprint {
 
     fn sim(&self, time: u16) -> u16 {
         let mut res = 0;
-        self.dfs(&mut res, time, Res::new(0, 0, 0, 0), ORE_BOT);
+        self.dfs(&mut res, time, Res::default(), ORE_BOT);
         res
     }
 }

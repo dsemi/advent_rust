@@ -19,11 +19,11 @@ fn chain(p: &intcode::Program, phases: Vec<i64>, cycle: bool) -> Vec<i64> {
             }
             progs[i].run();
             if i < last {
-                let mut vs = progs[i].output.drain(..).collect();
+                let mut vs = std::mem::take(&mut progs[i].output);
                 progs[i + 1].input.append(&mut vs);
             }
         }
-        let vs: VecDeque<i64> = progs[last].output.drain(..).collect();
+        let vs: VecDeque<i64> = std::mem::take(&mut progs[last].output);
         result.extend(&vs);
         if cycle {
             progs[0].input.extend(vs);
