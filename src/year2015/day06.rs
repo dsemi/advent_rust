@@ -26,25 +26,18 @@ fn instr(i: &mut &str) -> Result<Instr> {
 // Use Saturating<u32> if it gets included in num::Zero.
 fn run_commands(input: &str, f: fn(Cmd, ArrayViewMut2<u32>)) -> u32 {
     let instrs: Vec<_> = input.lines().map(|line| instr.read(line)).collect();
-    let (mut ls, mut ws) = (vec![], vec![]);
-    instrs.iter().for_each(|instr| {
-        ls.push(instr.rect.l.lo);
-        ls.push(instr.rect.l.hi);
-        ws.push(instr.rect.w.lo);
-        ws.push(instr.rect.w.hi);
-    });
+    let mut ls: Vec<_> =
+        instrs.iter().flat_map(|Instr { rect, .. }| [rect.l.lo, rect.l.hi]).collect();
     ls.sort_unstable();
     ls.dedup();
+    let mut ws: Vec<_> =
+        instrs.iter().flat_map(|Instr { rect, .. }| [rect.w.lo, rect.w.hi]).collect();
     ws.sort_unstable();
     ws.dedup();
     let mut l_idxs = vec![0; 1001];
-    for (i, &l) in ls.iter().enumerate() {
-        l_idxs[l] = i;
-    }
+    ls.iter().enumerate().for_each(|(i, &l)| l_idxs[l] = i);
     let mut w_idxs = vec![0; 1001];
-    for (i, &w) in ws.iter().enumerate() {
-        w_idxs[w] = i;
-    }
+    ws.iter().enumerate().for_each(|(i, &w)| w_idxs[w] = i);
     let rects: Vec<_> = ls
         .iter()
         .zip(ls.iter().skip(1))
@@ -56,11 +49,11 @@ fn run_commands(input: &str, f: fn(Cmd, ArrayViewMut2<u32>)) -> u32 {
         .collect();
     let rects = Array2::from_shape_vec((ls.len() - 1, ws.len() - 1), rects).unwrap();
     let mut grid = Array2::zeros(rects.raw_dim());
-    for instr in instrs {
-        let ls = Interval::new(l_idxs[instr.rect.l.lo], l_idxs[instr.rect.l.hi]);
-        let ws = Interval::new(w_idxs[instr.rect.w.lo], w_idxs[instr.rect.w.hi]);
+    for Instr { cmd, rect } in instrs {
+        let ls = Interval::new(l_idxs[rect.l.lo], l_idxs[rect.l.hi]);
+        let ws = Interval::new(w_idxs[rect.w.lo], w_idxs[rect.w.hi]);
         let slice = grid.slice_mut(s![ls.range(), ws.range()]);
-        f(instr.cmd, slice);
+        f(cmd, slice);
     }
     Zip::from(&rects).and(&grid).fold(0, |acc, rect, v| acc + rect.area() as u32 * v)
 }
