@@ -75,9 +75,9 @@ pub fn part1(input: &str) -> usize {
     let mut unsafe_bricks: BitSet<usize> = BitSet::default();
     bricks
         .iter()
-        .filter(|brick| brick.below.len() == 1)
+        .filter(|brick| brick.below.count() == 1)
         .for_each(|brick| unsafe_bricks.extend(&brick.below));
-    bricks.len() - unsafe_bricks.len()
+    bricks.len() - unsafe_bricks.count()
 }
 
 pub fn part2(input: &str) -> usize {

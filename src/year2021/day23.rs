@@ -172,10 +172,7 @@ impl State {
             return true;
         }
         let h32 = self.hall.hall & 0x0007700;
-        if h32 == 0x0004600 || h32 == 0x0004700 {
-            return true;
-        }
-        false
+        h32 == 0x0004600 || h32 == 0x0004700
     }
 
     fn crowded(&self) -> bool {

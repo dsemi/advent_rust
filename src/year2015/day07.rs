@@ -59,11 +59,11 @@ fn gate(i: &mut &str) -> Result<Gate> {
     Ok(Gate(op, a, b))
 }
 
-fn network(i: &str) -> [Gate; LEN] {
-    let mut it = iterator(i, terminated((gate, " -> ", id), opt('\n')));
+fn network(mut i: &str) -> [Gate; LEN] {
+    let mut it = iterator(&mut i, terminated((gate, " -> ", id), opt('\n')));
     let mut network = [Gate(|_, b| b, Num(0), Num(0)); LEN];
     it.for_each(|(v, _, k)| network[k] = v);
-    assert_eq!("", it.finish().unwrap().0);
+    it.finish().unwrap();
     network
 }
 

@@ -8,8 +8,8 @@ pub fn part1(input: &str) -> Option<u64> {
     lines(c(u64))
         .read(input)
         .into_iter()
-        .tuple_combinations()
-        .map(|(a, b)| (a.0.abs_diff(b.0) + 1) * (a.1.abs_diff(b.1) + 1))
+        .array_combinations()
+        .map(|[a, b]| (a.0.abs_diff(b.0) + 1) * (a.1.abs_diff(b.1) + 1))
         .max()
 }
 

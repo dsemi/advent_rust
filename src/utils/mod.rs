@@ -1703,18 +1703,26 @@ pub trait BitXorSlice {
     fn bitxor(&self) -> Self::Output;
 }
 
-impl BitXorSlice for &[u16] {
-    type Output = u16;
+macro_rules! impl_bitxor {
+    ($($i:ident),*) => ($(
+        #[allow(dead_code)]
+        impl BitXorSlice for &[$i] {
+            type Output = $i;
 
-    fn bitxor(&self) -> Self::Output {
-        self.iter().fold(0, |a, &b| a.bitxor(b))
-    }
+            fn bitxor(&self) -> Self::Output {
+                self.iter().fold(0, |a, &b| a.bitxor(b))
+            }
+        }
+
+        #[allow(dead_code)]
+        impl BitXorSlice for &[&$i] {
+            type Output = $i;
+
+            fn bitxor(&self) -> Self::Output {
+                self.iter().fold(0, |a, &b| a.bitxor(b))
+            }
+        }
+    )*)
 }
 
-impl BitXorSlice for &[&u16] {
-    type Output = u16;
-
-    fn bitxor(&self) -> Self::Output {
-        self.iter().fold(0, |a, &b| a.bitxor(b))
-    }
-}
+impl_bitxor!(u16, u32);

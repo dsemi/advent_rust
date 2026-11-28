@@ -58,14 +58,14 @@ fn gate<'a>(i: &mut &'a str) -> Result<Gate<&'a str>> {
 }
 
 pub fn part1(input: &str) -> u64 {
-    let (vals, gates) = input.split_once("\n\n").unwrap();
+    let (mut vals, mut gates) = input.split_once("\n\n").unwrap();
     let mut network = vec![None; LEN];
-    let mut it = iterator(vals, terminated((alphanumeric1.map(id), ": ", u8), opt('\n')));
+    let mut it = iterator(&mut vals, terminated((alphanumeric1.map(id), ": ", u8), opt('\n')));
     it.for_each(|(k, _, n)| network[k] = Some(Gate(And, Num(n), Num(n))));
-    assert_eq!("", it.finish().unwrap().0);
-    let mut it = iterator(gates, terminated((gate, " -> ", alphanumeric1.map(id)), opt('\n')));
+    it.finish().unwrap();
+    let mut it = iterator(&mut gates, terminated((gate, " -> ", alphanumeric1.map(id)), opt('\n')));
     it.for_each(|(Gate(op, a, b), _, k)| network[k] = Some(Gate(op, Id(id(a)), Id(id(b)))));
-    assert_eq!("", it.finish().unwrap().0);
+    it.finish().unwrap();
     let cache = &mut vec![None; LEN];
     (id("z00")..id("z64"))
         .rev()

@@ -11,39 +11,38 @@ proc-macro = true
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [dependencies]
-bit-set = "0.8.0"
+bit-set = "0.11.1"
 derive_more = { version = "2.1.1", features = ["add", "add_assign", "constructor"] }
-enum-map = "2.7.3"
+enum-map = "3.1.0"
 genawaiter = "0.99.1"
-good_lp = { version = "1.14.2", features = ["highs"], default-features = false }
-hashbrown = { version = "0.16.1", features = ["rayon"] }
+hashbrown = { version = "0.17.2", features = ["rayon"] }
 hex = "0.4.3"
-hybrid-array = "0.4.5"
+hybrid-array = "0.4.15"
 impl_ops = "0.1.1"
-itertools = "0.14"
-md-5 = "0.11.0-rc.3"
-nalgebra = "0.34.1"
-ndarray = { version = "0.17.1", features = ["rayon"] }
-ndarray-conv = "0.6.0"
+itertools = "0.15"
+md-5 = "0.11.0"
+nalgebra = "0.35.0"
+ndarray = { version = "0.17.2", features = ["rayon"] }
+ndarray-conv = "0.6.1"
 num = "0.4.3"
 num-complex = "0.4.6"
-num-derive = "0.4.2"
+num-derive = "0.5.1"
 num-rational = "0.4.2"
 num-traits = "0.2.19"
-phf = { version = "0.13.1", features = ["macros"] }
-proc-macro2 = { version = "1.0.104", features = ["span-locations"] }
-quote = "1.0.42"
-rayon = "1.11.0"
-reqwest = { version = "0.13.1", features = ["blocking", "form", "json"] }
+phf = { version = "0.14.0", features = ["macros"] }
+proc-macro2 = { version = "1.0.107", features = ["span-locations"] }
+quote = "1.0.47"
+rayon = "1.12.0"
+reqwest = { version = "0.13.5", features = ["blocking", "form", "json"] }
 select = "0.6.1"
-serde = { version = "1.0.228", features = ["derive"] }
-serde_json = "1.0.148"
-smallvec = { version = "1.15.1", features = ["const_generics", "const_new"] }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+smallvec = { version = "1.16.6", features = ["const_generics", "const_new"] }
 streaming-iterator = "0.1.9"
-syn = { version = "2.0.112", features = ["extra-traits"] }
-toml = "0.9.10"
-wide = "1.1.1"
-winnow = "0.7.14"
+syn = { version = "3.0.10", features = ["extra-traits", "full"] }
+toml = "1.2.3"
+wide = "1.7.1"
+winnow = "1.0.5"
 
 [lints.rust]
 dropping_copy_types = "allow"

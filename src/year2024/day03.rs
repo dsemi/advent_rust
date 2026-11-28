@@ -19,12 +19,12 @@ fn memory(i: &mut &str) -> Result<Instr> {
     .parse_next(i)
 }
 
-pub fn part1(input: &str) -> u32 {
-    iterator(input, memory).map(|m| if let Mul(a, b) = m { a * b } else { 0 }).sum()
+pub fn part1(mut input: &str) -> u32 {
+    iterator(&mut input, memory).map(|m| if let Mul(a, b) = m { a * b } else { 0 }).sum()
 }
 
-pub fn part2(input: &str) -> u32 {
-    iterator(input, memory)
+pub fn part2(mut input: &str) -> u32 {
+    iterator(&mut input, memory)
         .fold((0, true), |(sum, enable), m| match m {
             Enable => (sum, true),
             Disable => (sum, false),

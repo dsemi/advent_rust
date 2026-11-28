@@ -1,4 +1,4 @@
-msrv = "1.98.0"
+msrv = "1.100.1"
 
 disallowed-types = [
     "std::collections::HashMap",

@@ -161,6 +161,8 @@ fn parse_fields(
     }
 }
 
+const MAX_ALT: usize = 9;
+
 #[proc_macro_derive(Parser, attributes(parser))]
 pub fn parser(input: TokenStream) -> TokenStream {
     let ast: syn::DeriveInput = syn::parse(input).unwrap();
@@ -204,7 +206,15 @@ pub fn parser(input: TokenStream) -> TokenStream {
                     parse_fields(&val.fields, &cons, name_matcher, parse_name)
                 })
                 .collect::<Vec<_>>();
-            quote! { alt((#(#parser_alts),*)) }
+            if parser_alts.len() <= MAX_ALT {
+                quote! { alt((#(#parser_alts),*)) }
+            } else {
+                let chunked = parser_alts
+                    .chunks(MAX_ALT)
+                    .map(|chunk| quote! { alt((#(#chunk),*)) })
+                    .collect::<Vec<_>>();
+                quote! { alt((#(#chunked),*)) }
+            }
         }
         syn::Data::Struct(struct_data) => {
             let cons = quote! { #data_ident };
