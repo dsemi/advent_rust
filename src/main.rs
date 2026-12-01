@@ -18,6 +18,7 @@ mod year2022;
 mod year2023;
 mod year2024;
 mod year2025;
+mod year2026;
 // Needs to be after the year modules.
 mod problems;
 
