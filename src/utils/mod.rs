@@ -329,6 +329,16 @@ impl<T: Num + Copy> C<T> {
     }
 }
 
+impl<T: Num + Copy + Neg<Output = T>> C<T> {
+    pub fn rotate_left(&self) -> Self {
+        C(-self.1, self.0)
+    }
+
+    pub fn rotate_right(&self) -> Self {
+        C(self.1, -self.0)
+    }
+}
+
 broadcast!(abs, C<A, B>, C<A, B>, (0 is A: Signed, 1 is B: Signed));
 broadcast!(signum, C<A, B>, C<A, B>, (0 is A: Signed, 1 is B: Signed));
 
