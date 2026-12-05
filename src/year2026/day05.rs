@@ -17,49 +17,23 @@ fn press(button: &Button, v: u64) -> u64 {
         Num(n) => 10 * v + n,
         Mul(n) => v * n,
         Div(n) => v / n,
-        Repl(a, b) => {
-            let mut v = v;
-            let mut out = 0;
-            let mut i = 1;
-            while v > 0 || i == 1 {
-                let d = v % 10;
-                let d = if d == a { b } else { d };
-                out += i * d;
-                v /= 10;
-                i *= 10;
-            }
-            out
-        }
-        Oct => {
-            let mut v = v;
-            let mut out = 0;
-            let mut i = 1;
-            while v > 0 {
-                out += i * (v % 8);
-                v /= 8;
-                i *= 10;
-            }
-            out
-        }
+        Repl(a, b) => v.digits().map(|d| if d == a { b } else { d }).undigits(),
+        Oct => v.digits_base(8).undigits(),
         Bksp => v / 10,
     };
     if out > 9999 { v } else { out }
 }
 
 fn button(i: &mut &str) -> Result<Button> {
-    delimited(
-        "[",
-        alt((
-            preceded("*", u64).map(Mul),
-            preceded("/", u64).map(Div),
-            separated_pair(u64, "->", u64).map(|(a, b)| Repl(a, b)),
-            u64.map(Num),
-            "oct".value(Oct),
-            "bksp".value(Bksp),
-        )),
-        "]",
-    )
-    .parse_next(i)
+    let b = alt((
+        preceded("*", u64).map(Mul),
+        preceded("/", u64).map(Div),
+        separated_pair(u64, "->", u64).map(|(a, b)| Repl(a, b)),
+        u64.map(Num),
+        "oct".value(Oct),
+        "bksp".value(Bksp),
+    ));
+    delimited("[", b, "]").parse_next(i)
 }
 
 pub fn part1(input: &str) -> u64 {

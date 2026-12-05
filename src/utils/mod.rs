@@ -821,6 +821,60 @@ where
     }
 }
 
+pub trait Undigits<T> {
+    fn undigits(self) -> T;
+}
+
+macro_rules! impl_undigits {
+    ($($i:ident),*) => ($(
+        impl<I> Undigits<$i> for I
+        where
+            I: Iterator<Item = $i>,
+        {
+            #[inline]
+            fn undigits(self) -> $i {
+                self.fold(0, |acc, n| acc * 10 + n)
+            }
+        }
+    )*)
+}
+
+impl_undigits!(i8, i16, i32, i64, i128, isize, u8, u16, u32, u64, u128, usize);
+
+pub trait Digits<T> {
+    fn digits_base(self, base: T) -> impl Iterator<Item = T>;
+    fn digits(self) -> impl Iterator<Item = T>;
+}
+
+macro_rules! impl_digits {
+    ($($i:ident),*) => ($(
+        impl Digits<$i> for $i {
+            #[inline]
+            fn digits_base(mut self, base: $i) -> impl Iterator<Item = $i> {
+                let p = self.checked_ilog(base).unwrap_or(0);
+                let mut place = base.pow(p);
+                std::iter::from_fn(move || {
+                    if place == 0 {
+                        return None;
+                    }
+                    let out = self / place;
+                    let next = self % place;
+                    self = next;
+                    place /= base;
+                    Some(out)
+                })
+            }
+
+            #[inline]
+            fn digits(self) -> impl Iterator<Item = $i> {
+                self.digits_base(10)
+            }
+        }
+    )*)
+}
+
+impl_digits!(i8, i16, i32, i64, i128, isize, u8, u16, u32, u64, u128, usize);
+
 #[derive(Clone, Copy, Debug)]
 pub struct Interval<T> {
     pub lo: T,
