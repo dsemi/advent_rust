@@ -27,7 +27,7 @@ pub fn part2(input: &str) -> usize {
                 .skip(i + 1)
                 .filter(|tree_b| tree_b.1 > tree_a.1)
                 .filter(|&tree_b| {
-                    let d = (tree_b - tree_a).rotate_left();
+                    let d = (tree_b - tree_a) * C(0, 1);
                     grid.get(tree_a + d).unwrap_or(&b'.') == &b'#'
                         && grid.get(tree_b + d).unwrap_or(&b'.') == &b'#'
                 })
