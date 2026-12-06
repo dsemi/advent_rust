@@ -447,6 +447,14 @@ where
     .into_iter()
 }
 
+pub fn cross<T>(u: C<T>, v: C<T>) -> T
+where
+    T: Mul<Output = T>,
+    T: Sub<Output = T>,
+{
+    u.0 * v.1 - u.1 * v.0
+}
+
 #[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq)]
 pub struct C3<A, B = A, C = A>(pub A, pub B, pub C);
 

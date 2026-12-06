@@ -40,9 +40,11 @@ serde_json = "1.0.154"
 smallvec = { version = "1.16.6", features = ["const_generics", "const_new"] }
 streaming-iterator = "0.1.9"
 syn = { version = "3.0.10", features = ["extra-traits", "full"] }
-toml = "1.2.3"
 wide = "1.7.1"
 winnow = "1.0.5"
+
+[dev-dependencies]
+toml = "1.2.3"
 
 [lints.rust]
 dropping_copy_types = "allow"
