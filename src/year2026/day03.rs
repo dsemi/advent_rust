@@ -1,4 +1,5 @@
 use crate::utils::*;
+use rayon::prelude::*;
 
 pub fn part1(input: &str) -> usize {
     let grid: Grid<u8> = input.bytes().collect();
@@ -19,7 +20,7 @@ pub fn part2(input: &str) -> usize {
     let grid: Grid<u8, i32> = input.bytes().collect();
     let trees: Vec<_> = grid.positions(|&v| v == b'#').collect();
     trees
-        .iter()
+        .par_iter()
         .enumerate()
         .map(|(i, &tree_a)| {
             trees
