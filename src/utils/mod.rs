@@ -13,10 +13,10 @@ use std::cmp::{Ordering, Reverse, max, min};
 use std::collections::{BinaryHeap, VecDeque};
 use std::convert::{From, identity};
 use std::hash::Hash;
-use std::iter::Sum;
+use std::iter::{Peekable, Sum};
 use std::ops::{
-    Add, AddAssign, BitAnd, BitAndAssign, BitOr, BitXor, Deref, Div, Index, IndexMut, Mul,
-    MulAssign, Neg, Rem, Shl, Shr, ShrAssign, Sub, SubAssign,
+    Add, AddAssign, BitAnd, BitAndAssign, BitOr, BitXor, Deref, Div, DivAssign, Index, IndexMut,
+    Mul, MulAssign, Neg, Rem, Shl, Shr, ShrAssign, Sub, SubAssign,
 };
 use streaming_iterator::StreamingIterator;
 
@@ -368,6 +368,21 @@ impl<T: Num + Copy> Mul for C<T> {
 }
 
 num_assign!(impl MulAssign::mul_assign via Mul::mul for C<A>, (A: Num));
+
+impl<T: Num + Copy> Div for C<T> {
+    type Output = Self;
+
+    #[inline]
+    fn div(self, other: Self) -> Self {
+        let den = other.0 * other.0 + other.1 * other.1;
+        Self(
+            (self.0 * other.0 + self.1 * other.1) / den,
+            (self.1 * other.0 - self.0 * other.1) / den,
+        )
+    }
+}
+
+num_assign!(impl DivAssign::div_assign via Div::div for C<A>, (A: Num));
 
 impl<T, A, B> Mul<T> for C<A, B>
 where
@@ -1788,3 +1803,102 @@ macro_rules! impl_bitxor {
 }
 
 impl_bitxor!(u16, u32);
+
+#[derive(Clone)]
+pub struct VecMap<K, V> {
+    v: Vec<(K, V)>,
+}
+
+impl<K: Eq, V> VecMap<K, V> {
+    pub fn new() -> Self {
+        Self { v: Vec::new() }
+    }
+
+    pub fn keys(&self) -> impl Iterator<Item = &K> {
+        self.v.iter().map(|(k, _)| k)
+    }
+
+    pub fn get<Q>(&self, k: &Q) -> Option<&V>
+    where
+        K: Borrow<Q>,
+        Q: Ord + ?Sized,
+    {
+        match self.v.binary_search_by(|(a, _)| a.borrow().cmp(k)) {
+            Ok(i) => self.v.get(i).map(|(_, v)| v),
+            Err(_) => None,
+        }
+    }
+}
+
+impl<K, Q, V> Index<&Q> for VecMap<K, V>
+where
+    K: Borrow<Q> + Eq,
+    Q: Ord + ?Sized,
+{
+    type Output = V;
+
+    #[inline]
+    fn index(&self, key: &Q) -> &V {
+        self.get(key).expect("no entry found for key")
+    }
+}
+
+impl<K, V> From<Vec<(K, V)>> for VecMap<K, V>
+where
+    K: Ord,
+{
+    fn from(mut v: Vec<(K, V)>) -> Self {
+        v.sort_unstable_by(|(a, _), (b, _)| a.cmp(b));
+        Self { v }
+    }
+}
+
+impl<K, V> FromIterator<(K, V)> for VecMap<K, V> {
+    fn from_iter<I: IntoIterator<Item = (K, V)>>(iter: I) -> Self {
+        Self { v: iter.into_iter().collect() }
+    }
+}
+
+pub fn merge_sorted<V, I, I2>(a: I, b: I2) -> Merged<V, I, I2>
+where
+    V: Ord,
+    I: Iterator<Item = V>,
+    I2: Iterator<Item = V>,
+{
+    Merged { a: a.peekable(), b: b.peekable() }
+}
+
+pub struct Merged<V, I, I2>
+where
+    V: Ord,
+    I: Iterator<Item = V>,
+    I2: Iterator<Item = V>,
+{
+    a: Peekable<I>,
+    b: Peekable<I2>,
+}
+
+impl<V, I, I2> Iterator for Merged<V, I, I2>
+where
+    V: Ord,
+    I: Iterator<Item = V>,
+    I2: Iterator<Item = V>,
+{
+    type Item = V;
+
+    fn next(&mut self) -> Option<Self::Item> {
+        match (self.a.peek(), self.b.peek()) {
+            (None, None) => None,
+            (Some(_), None) => self.a.next(),
+            (None, Some(_)) => self.b.next(),
+            (Some(x), Some(y)) => match x.cmp(y) {
+                Less => self.a.next(),
+                Greater => self.b.next(),
+                Equal => {
+                    self.a.next();
+                    self.b.next()
+                }
+            },
+        }
+    }
+}
