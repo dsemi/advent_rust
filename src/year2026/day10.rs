@@ -1,6 +1,7 @@
 use crate::utils::*;
 use hashbrown::HashMap;
 use priority_queue::PriorityQueue;
+use rayon::prelude::*;
 use std::cmp::Reverse;
 
 fn adj(grid: &Grid<char, i32>, p: C<i32>) -> Vec<C<i32>> {
@@ -20,7 +21,7 @@ fn solve(grid: &Grid<char, i32>) -> usize {
 
 pub fn part1(input: &str) -> usize {
     let regions: Vec<Grid<char, i32>> = input.split("\n\n").map(|s| s.chars().collect()).collect();
-    regions.iter().map(solve).product()
+    regions.par_iter().map(solve).product()
 }
 
 fn adj2(grid: &Grid<char, i32>, ps: &[C<i32>]) -> Vec<Vec<C<i32>>> {
@@ -71,5 +72,5 @@ fn solve2(grid: &Grid<char, i32>) -> usize {
 
 pub fn part2(input: &str) -> usize {
     let regions: Vec<Grid<char, i32>> = input.split("\n\n").map(|s| s.chars().collect()).collect();
-    regions.iter().map(solve2).product()
+    regions.par_iter().map(solve2).product()
 }
